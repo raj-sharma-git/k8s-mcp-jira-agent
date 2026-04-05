@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AKS Incident Automation</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="page">
+
+  <!-- ── Header ──────────────────────────────────────────────────────────── -->
+  <header>
+    <div class="header-left">
+      <!-- <span class="logo">⚡</span> -->
+      <h1>AKS Incident Automation</h1>
+    </div>
+    <div class="header-right">
+      <div class="status-indicator">
+        <span class="dot" id="server-dot"></span>
+        <span id="server-label">Checking…</span>
+      </div>
+      <button class="btn btn-primary" id="btn-run"  onclick="openRunModal()">▶ Run Analysis</button>
+      <button class="btn btn-stop"   id="btn-stop" onclick="stopRun()" style="display:none">⏹ Stop</button>
+    </div>
+  </header>
+
+  <!-- ── Stats row ───────────────────────────────────────────────────────── -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">Total Runs</div>
+      <div class="stat-value" id="stat-runs">—</div>
+      <div class="stat-sub">All time</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Tickets Created</div>
+      <div class="stat-value" id="stat-tickets">—</div>
+      <div class="stat-sub">Jira incidents</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Tokens / Run</div>
+      <div class="stat-value" id="stat-tokens">—</div>
+      <div class="stat-sub">Input + output</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Confidence</div>
+      <div class="stat-value" id="stat-confidence">—</div>
+      <div class="stat-sub">LLM classification</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Avg Duration</div>
+      <div class="stat-value" id="stat-duration">—</div>
+      <div class="stat-sub">End-to-end</div>
+    </div>
+  </div>
+
+  <!-- ── Main 2-column ───────────────────────────────────────────────────── -->
+  <div class="main-grid">
+
+    <!-- Left: Runs table -->
+    <div class="card">
+      <div class="section-header">
+        <h2>Recent Runs</h2>
+        <span style="font-size:12px;color:var(--muted)">Click a row to inspect</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pod</th>
+              <th>Time</th>
+              <th>Severity</th>
+              <th>Team</th>
+              <th>Ticket</th>
+              <th>Tokens</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody id="runs-tbody">
+            <tr><td class="no-data" colspan="7">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Right: Run detail -->
+    <div class="card">
+      <div class="section-header">
+        <h2>Run Detail</h2>
+      </div>
+      <div id="run-detail-body">
+        <div class="empty-detail">
+          <span class="empty-icon">🔎</span>
+          <span>Select a run to see the workflow and token breakdown.</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /main-grid -->
+
+  <!-- ── Live Activity ────────────────────────────────────────────────────── -->
+  <div class="card" style="margin-bottom:24px">
+    <div class="section-header">
+      <h2>Live Activity</h2>
+      <div style="display:flex;align-items:center;gap:16px">
+        <!-- Live token counters -->
+        <div class="live-tokens" id="live-tokens" style="display:none">
+          <span class="tk-pill tk-in"  id="lt-in">0 in</span>
+          <span class="tk-pill tk-out" id="lt-out">0 out</span>
+          <span class="tk-pill tk-tot" id="lt-tot">0 total</span>
+          <span class="tk-pill tk-calls" id="lt-calls">0 calls</span>
+        </div>
+        <button class="btn btn-secondary btn-sm" onclick="clearLogs()">Clear</button>
+      </div>
+    </div>
+    <div id="log-window" class="log-window">
+      <div class="log-empty">Waiting for a run to start…</div>
+    </div>
+  </div>
+
+  <!-- ── Jira Team Members ───────────────────────────────────────────────── -->
+  <div class="card">
+    <div class="section-header">
+      <h2>Jira Team Members</h2>
+      <button class="btn btn-secondary" onclick="openAddUser()">+ Add Member</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+      Tickets are assigned to the team member with the fewest assignments.
+      Members are matched by team (DEV / DEVOPS / INFRA) from the LLM classification.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Jira Account ID</th>
+            <th>Team</th>
+            <th>Tickets Assigned</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="users-tbody">
+          <tr><td class="no-data" colspan="6">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div><!-- /page -->
+
+<!-- ── Modal overlay ────────────────────────────────────────────────────── -->
+<div id="modal-overlay" class="modal-overlay">
+  <div class="modal">
+
+    <!-- Run Analysis form -->
+    <div id="run-modal">
+      <h3>Run Incident Analysis</h3>
+
+      <div class="form-group">
+        <label for="ns-select">Namespace <span style="color:var(--danger)">*</span></label>
+        <select id="ns-select" onchange="onNamespaceChange()">
+          <option value="">Loading namespaces…</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="pod-select">Pod <span style="color:var(--danger)">*</span></label>
+        <select id="pod-select">
+          <option value="">Select a namespace first</option>
+        </select>
+        <p id="pod-status-hint" style="font-size:11px;color:var(--muted);margin-top:4px"></p>
+      </div>
+
+      <div class="form-group">
+        <label for="seconds-input">Look-back Window (seconds)</label>
+        <input id="seconds-input" type="number" value="60" min="10" max="86400"
+               oninput="updateSecondsHint()"
+               onkeydown="if(event.key==='Enter') submitRun()">
+        <p style="font-size:11px;color:var(--muted);margin-top:4px" id="seconds-hint">= 1 minute</p>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="btn-submit-run" onclick="submitRun()">▶ Run</button>
+      </div>
+    </div>
+
+    <!-- Add / Edit User form -->
+    <div id="user-modal" style="display:none">
+      <h3 id="user-modal-title">Add Team Member</h3>
+      <div class="form-group">
+        <label for="user-name">Name <span style="color:var(--danger)">*</span></label>
+        <input id="user-name" type="text" placeholder="e.g. Alice Smith"
+               onkeydown="if(event.key==='Enter') submitUser()">
+      </div>
+      <div class="form-group">
+        <label for="user-email">Email</label>
+        <input id="user-email" type="email" placeholder="alice@company.com">
+      </div>
+      <div class="form-group">
+        <label for="user-account">Jira Account ID <span style="color:var(--danger)">*</span></label>
+        <input id="user-account" type="text" placeholder="e.g. 5b109f2e9729b51b5489c123">
+        <p style="font-size:11px;color:var(--muted);margin-top:4px">
+          Find this in Jira: Profile → Account ID in the URL.
+        </p>
+      </div>
+      <div class="form-group">
+        <label for="user-team">Team <span style="color:var(--danger)">*</span></label>
+        <select id="user-team">
+          <option value="DEV">DEV — Application / backend engineers</option>
+          <option value="DEVOPS">DEVOPS — Deployment / platform engineers</option>
+          <option value="INFRA">INFRA — Infrastructure / cloud engineers</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" id="btn-submit-user" onclick="submitUser()">Save</button>
+      </div>
+    </div>
+
+  </div><!-- /modal -->
+</div><!-- /modal-overlay -->
+
+<!-- ── Toast ─────────────────────────────────────────────────────────────── -->
+<div id="toast" class="toast"></div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

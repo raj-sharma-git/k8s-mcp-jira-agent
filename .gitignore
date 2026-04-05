@@ -1,0 +1,56 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.env/
+.venv/
+env/
+ENV/
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Logs
+*.log
+
+# Environment variables
+.env
+*.env
+
+# SQLite database files
+*.db
+*.sqlite3
+*.sqlite
+
+# Uploaded files (customize folder name if needed)
+uploads/
+media/
+static/uploads/
+
+# macOS
+.DS_Store
+
+# Jinja cache (if used)
+*.jinja2c
+.cache/
+
+# IDEs / Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Testing / coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Misc
+*.bak
+*.tmp

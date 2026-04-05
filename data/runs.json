@@ -1,0 +1,76 @@
+[
+  {
+    "id": "610fdfe2",
+    "timestamp": "2026-04-05T15:22:21.797303+00:00",
+    "pod_name": "error-generator-69659b6944-vg5g5",
+    "minutes": 10,
+    "duration_seconds": 61.35,
+    "log_fetch_success": true,
+    "log_line_count": 13,
+    "issue_detected": true,
+    "issue_summary": "Pod logged a CRITICAL ERROR indicating an intentional failure was triggered at count 5.",
+    "severity": "CRITICAL",
+    "key_indicators": [
+      "CRITICAL ERROR: Intentional failure triggered at count 5",
+      "Sequence of 5 normal log entries followed by critical error"
+    ],
+    "recommended_action": "Verify if the error-generator pod is intended for testing or if this indicates a real issue, and check pod status for any impact.",
+    "classification": "DEVOPS",
+    "classification_confidence": 0.8,
+    "classification_reasoning": "The intentional failure from a dedicated error-generator pod suggests a deployment or configuration issue managed by the DevOps team.",
+    "needs_ticket": true,
+    "skip_reason": "",
+    "ticket_id": "SCRUM-3",
+    "ticket_url": "https://runningcontainer.atlassian.net/browse/SCRUM-3",
+    "ticket_duplicate": false,
+    "input_tokens": 1199,
+    "output_tokens": 3430,
+    "total_tokens": 4629,
+    "llm_calls": 2,
+    "node_history": [
+      "fetch_logs",
+      "analyze_logs",
+      "classify",
+      "decision",
+      "action"
+    ],
+    "error": null
+  },
+  {
+    "id": "42a20054",
+    "timestamp": "2026-04-05T12:23:34.207629+00:00",
+    "pod_name": "error-generator-545c858678-7s6nv",
+    "minutes": 30,
+    "duration_seconds": 62.56,
+    "log_fetch_success": true,
+    "log_line_count": 13,
+    "issue_detected": true,
+    "issue_summary": "Container crashed and restarted after logging an intentional critical error at count 5.",
+    "severity": "HIGH",
+    "key_indicators": [
+      "CRITICAL ERROR: Intentional failure triggered at count 5",
+      "Container restart indicated by [prev] log tag"
+    ],
+    "recommended_action": "Verify if the error-generator pod is part of a chaos engineering test or synthetic monitoring, and check pod status for CrashLoopBackOff to prevent unnecessary resource consumption.",
+    "classification": "DEV",
+    "classification_confidence": 0.9,
+    "classification_reasoning": "The container crash is triggered by internal application logic executing an intentional error, which falls under the development team's responsibility to manage or disable.",
+    "needs_ticket": true,
+    "skip_reason": "",
+    "ticket_id": "SCRUM-2",
+    "ticket_url": "https://runningcontainer.atlassian.net/browse/SCRUM-2",
+    "ticket_duplicate": false,
+    "input_tokens": 1416,
+    "output_tokens": 2966,
+    "total_tokens": 4382,
+    "llm_calls": 2,
+    "node_history": [
+      "fetch_logs",
+      "analyze_logs",
+      "classify",
+      "decision",
+      "action"
+    ],
+    "error": null
+  }
+]

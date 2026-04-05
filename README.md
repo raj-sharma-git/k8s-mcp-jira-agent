@@ -1,5 +1,8 @@
 # AKS Incident Automation Agent
 
+<img width="1512" height="862" alt="image" src="https://github.com/user-attachments/assets/56248c69-35f8-4313-8a1d-45a2d3a58ad0" />
+
+
 Autonomous incident detection and response system for Azure Kubernetes Service (AKS) clusters. Monitors container logs, detects issues with LLM analysis, automatically classifies incidents, and creates Jira tickets without manual intervention.
 
 ## Features
